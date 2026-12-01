@@ -1411,17 +1411,26 @@ function layAnchor(e){var W=desk.clientWidth,H=desk.clientHeight,x=e.offsetLeft,
   if(x+w/2>W/2){o.r=1;o.x=Math.round(W-x-w)}else o.x=Math.round(x);if(y+h/2>H/2){o.b=1;o.y=Math.round(H-y-h)}else o.y=Math.round(y);return o}
 function layAt(k,e){var p=LAY.pos[k];if(!p||innerWidth<640)return false;var W=desk.clientWidth,H=desk.clientHeight,w=e.offsetWidth,h=e.offsetHeight,x=p.r?W-p.x-w:p.x,y=p.b?H-p.y-h:p.y;
   e.style.right=e.style.bottom="auto";e.style.left=Math.max(2,Math.min(W-w-2,x))+"px";e.style.top=Math.max(2,Math.min(H-h-2,y))+"px";return true}
+function layBox(e){return {l:e.offsetLeft,t:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}}
+function layHit(a,b){return Math.min(a.l+a.w,b.l+b.w)-Math.max(a.l,b.l)>24&&Math.min(a.t+a.h,b.t+b.h)-Math.max(a.t,b.t)>24}
 function layShow(){if(ED.place)ED.place();if(CARD&&CARD._put)CARD._put()}
 function laySave(){if(ED.can&&ED.db){ED.db.doc("layout/desk").set({pos:LAY.pos,at:Date.now()}).catch(function(){})}else{try{localStorage.setItem("lm-desk-lay",JSON.stringify(LAY.pos));LAY.own=true}catch(e){}}}
 function layClean(){if(ED.can&&ED.db){LAY.pos={};laySave()}else{try{localStorage.removeItem("lm-desk-lay")}catch(e){}LAY.own=false;LAY.pos=D&&D.layout?JSON.parse(JSON.stringify(D.layout)):{}}
   try{localStorage.removeItem("lm-desk-card")}catch(e){}if(CARD)CARD._pos=null;layShow()}
 /* an icon moves once the pointer has gone a few pixels; a press that barely moves still selects and opens it */
-function layDrag(){var g=null,moved=false;
+function layDrag(ics){var g=null,moved=false;
   dk.addEventListener("pointerdown",function(e){moved=false;var b=e.target.closest(".ic");if(!b||b.parentNode!==dk||e.button||innerWidth<640||!b._key)return;g={b:b,id:e.pointerId,x:e.clientX,y:e.clientY,l:b.offsetLeft,t:b.offsetTop,on:false}},true);
   dk.addEventListener("pointermove",function(e){if(!g||e.pointerId!==g.id)return;var dx=e.clientX-g.x,dy=e.clientY-g.y,b=g.b;if(!g.on){if(Math.abs(dx)+Math.abs(dy)<6)return;g.on=true;b.classList.add("mv");try{b.setPointerCapture(g.id)}catch(_){}}
     var W=desk.clientWidth,H=desk.clientHeight;b.style.right=b.style.bottom="auto";b.style.left=Math.max(2,Math.min(W-b.offsetWidth-2,g.l+dx))+"px";b.style.top=Math.max(2,Math.min(H-b.offsetHeight-2,g.t+dy))+"px"});
+  /* a dropped icon snaps to the grid the icons start on (columns 116 apart from the right edge, rows 92 apart from the top) and takes the nearest free square.
+     Then every icon is pinned where it is, so moving one never moves the others */
   function up(e){if(!g||e.pointerId!==g.id)return;var b=g.b,was=g.on;g=null;b.classList.remove("mv");moved=was;if(!was)return;
-    b.style.left=Math.round(b.offsetLeft/4)*4+"px";b.style.top=Math.round(b.offsetTop/4)*4+"px";LAY.pos[b._key]=layAnchor(b);laySave()}
+    var W=desk.clientWidth,H=desk.clientHeight,bw=b.offsetWidth,bh=b.offsetHeight,c0=Math.round((W-10-bw-b.offsetLeft)/116),r0=Math.round((b.offsetTop-10)/92),best=null,d,dc,dr;
+    var others=Array.prototype.filter.call(dk.children,function(x){return x!==b&&x.classList.contains("ic")&&!x.hidden}).map(layBox);
+    for(d=0;d<8&&!best;d++)for(dc=-d;dc<=d&&!best;dc++)for(dr=-d;dr<=d&&!best;dr++){if(Math.max(Math.abs(dc),Math.abs(dr))!==d)continue;var l=W-10-(c0+dc)*116-bw,t=10+(r0+dr)*92,rc={l:l,t:t,w:bw,h:bh};
+      if(l<2||t<2||l+bw>W-2||t+bh>H-2)continue;if(!others.some(function(o){return layHit(o,rc)}))best=rc}
+    if(best){b.style.left=best.l+"px";b.style.top=best.t+"px"}
+    ics.concat(TRI?[TRI]:[]).forEach(function(x){if(!x.hidden&&x._key)LAY.pos[x._key]=layAnchor(x)});laySave()}
   dk.addEventListener("pointerup",up);dk.addEventListener("pointercancel",up);
   dk.addEventListener("click",function(e){if(moved){moved=false;e.preventDefault();e.stopPropagation()}},true)}
 
@@ -1433,10 +1442,14 @@ function start(d){D=d;ED.all=d.items.slice();ED.all.forEach(function(it){BY[it.i
   AT.trash={n:"Trash",open:function(){trash()}};AT["business-card"]={n:"Business card",open:function(){if(CARD){CARD.hidden=false;CARD._put()}}};
   if(!LAY.own&&d.layout)LAY.pos=JSON.parse(JSON.stringify(d.layout));
   /* icons run down the right edge and start a second column when the screen is short */
-  function place(){var room=desk.clientHeight-104,y=10,col=0;if(TRI&&!layAt("trash",TRI)){TRI.style.left=TRI.style.top=TRI.style.right="";TRI.style.bottom="calc(14px + env(safe-area-inset-bottom,0px))"}
-    ics.forEach(function(b){if(b.hidden)return;if(layAt(b._key,b))return;b.style.left=b.style.bottom="";if(y+88>room&&y>10){col++;y=10}b.style.top=y+"px";b.style.right="calc(max(10px,env(safe-area-inset-right,0px)) + "+col*116+"px)";y+=92})}
+  /* icons with a place of their own go there first; the rest run down the right edge in the free spots, so nothing lands on top of an icon that was put somewhere */
+  function place(){var W=desk.clientWidth,room=desk.clientHeight-104,y=10,col=0,taken=[],on=ics.filter(function(b){return !b.hidden});
+    if(TRI){if(layAt("trash",TRI))taken.push(layBox(TRI));else{TRI.style.left=TRI.style.top=TRI.style.right="";TRI.style.bottom="calc(14px + env(safe-area-inset-bottom,0px))"}}
+    on.forEach(function(b){if(layAt(b._key,b))taken.push(layBox(b))});
+    on.forEach(function(b){if(innerWidth>=640&&LAY.pos[b._key])return;b.style.left=b.style.bottom="";
+      for(var n=0;n<200;n++){if(y+88>room&&y>10){col++;y=10}var r={l:W-10-col*116-118,t:y,w:118,h:88};y+=92;if(!taken.some(function(o){return layHit(o,r)})){b.style.top=r.t+"px";b.style.right="calc(max(10px,env(safe-area-inset-right,0px)) + "+col*116+"px)";taken.push(r);break}}})}
   place();addEventListener("resize",place);ED.place=place;bizCard(d);
-  var t=icon("trash","Trash",{open:trash});t.style.bottom="calc(14px + env(safe-area-inset-bottom,0px))";t._key="trash";dk.appendChild(t);TRI=t;trashMark();place();layDrag();
+  var t=icon("trash","Trash",{open:trash});t.style.bottom="calc(14px + env(safe-area-inset-bottom,0px))";t._key="trash";dk.appendChild(t);TRI=t;trashMark();place();layDrag(ics);
   wire(dk);pat();idle();
   /* the desk's own loading screen: the type, the track list and the first pictures, then the notes open and nothing else; the music waits for its icon */
   var jobs=[function(){return document.fonts&&document.fonts.ready},function(){return document.fonts&&document.fonts.load("700 15px 'Pixelify Sans'")},
