@@ -182,6 +182,19 @@ canvas,img{image-rendering:pixelated}
 .tx ol{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--k)}
 .tx li{display:grid;grid-template-columns:9ch 1fr;gap:0 10px;padding:4px 0;border-bottom:1px solid var(--k)}.tx li b{font-weight:700}.tx li i{grid-column:2;font-style:normal}
 .tx li.gone span::after{content:" (closed)"}
+/* the Resumé: a classic letterhead in Libre Baskerville (loaded with the Notes fonts) */
+.rs{--sf:"Libre Baskerville",Georgia,"Times New Roman",serif;font:13px/1.55 var(--sf);padding:26px 30px 30px;max-width:none}
+.rs .lh{text-align:center;padding-bottom:12px;border-bottom:3px double var(--k);margin-bottom:18px}
+.rs .lh h2{font:400 23px/1.15 var(--sf);text-transform:uppercase;letter-spacing:.2em;margin:0 0 8px}
+.rs .lh p{margin:0;font-size:10.5px;text-transform:uppercase;letter-spacing:.16em}
+.rs h3{font:700 10.5px/1.3 var(--sf);text-transform:uppercase;letter-spacing:.18em;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--k)}
+.rs ol{border-top:0;margin:0}
+.rs li{grid-template-columns:10ch 1fr;padding:7px 0 6px;border-bottom:0}
+.rs li b{font-weight:400;font-size:11.5px;letter-spacing:.04em;padding-top:1px;grid-row:span 2}
+.rs li span{font-weight:700}.rs li i{font-style:normal}
+.rs li.gone span::after{font-weight:400;font-style:italic}
+.rs .lh p span{display:inline-block}.rs .lh p span+span::before{content:"\00b7";padding:0 .7em}
+@media (max-width:520px){.rs{padding:20px 18px 24px}.rs .lh h2{font-size:20px;letter-spacing:.14em}.rs .lh p span{display:block}.rs .lh p span+span::before{content:none}.rs li{grid-template-columns:7ch 1fr}}
 .dlg{text-align:center;padding:18px 20px 20px}.dlg .big{font:700 26px/1 var(--ui);margin-bottom:8px}.dlg p{margin:0 0 4px}
 /* loading screens: a boxed card over the desk, in the manner of a program's opening screen */
 .spl{position:fixed;inset:0;z-index:9100;display:grid;place-items:center;padding:16px}.spl.boot{background:var(--half);z-index:9300}
@@ -245,13 +258,13 @@ canvas,img{image-rendering:pixelated}
   <button class="ck" id="ck" aria-label="Clock"></button>
 </nav>
 <main class="desk" id="desk"><h1 class="sr">Less Made: the work of Jared Erickson, as a desktop</h1><div class="dk" id="dk"></div></main>
-<div class="spl boot" id="boot" role="status"><div class="sb"><div class="sn big">less made</div><div class="sg">The work of Jared Erickson, on a desk</div><div class="pb"><i></i></div><div class="sm">Reading the disk</div><div class="sv">Less Made · Version 51 · Dec 1, 2026</div></div></div>
+<div class="spl boot" id="boot" role="status"><div class="sb"><div class="sn big">less made</div><div class="sg">The work of Jared Erickson, on a desk</div><div class="pb"><i></i></div><div class="sm">Reading the disk</div><div class="sv">Less Made · Version 52 · Dec 1, 2026</div></div></div>
 <div class="off" id="off"><div><div>It is now safe to close this tab.</div><button type="button" id="on">Restart</button></div></div>
 <div class="zz" id="zz"><canvas id="zc" width="1" height="1"></canvas></div>
 
 <script>
 /* the Desk's version: the Desk artifact's version number, raised by one before each publish, and the day it was pushed (both also in the #boot screen above) */
-var DESK_V="51",DESK_D="Dec 1, 2026";
+var DESK_V="52",DESK_D="Dec 1, 2026";
 var PROJ=[["switchyards","Switchyards"],["brother-moto","Brother Moto"],["st-andre","St. André"],["polar-notion","Polar Notion"],["8bit","8BIT"],["untitled","Untitled"]];
 var GRP=[["brand","Brand"],["interior","Spatial"],["product","Product"],["memories","Memories",1],["inspiration","Inspiration",1],["fun","For fun",1]];   /* 1 = hidden until found */
 var WALL=/lessmade|github\.io|localhost|127\.0\.0\.1/.test(location.hostname)?"wall.html":"https://claude.ai/artifact/Au7HtSnnCnVYWk4PXxcVye";
@@ -357,7 +370,7 @@ var IO=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isInte
     thumb(it.id).then(function(im){if(OPT.colour){cv.getContext("2d").drawImage(im,0,0,wh[0],wh[1])}else atkinson(im,cv,wh[0],wh[1])},function(){})})},{rootMargin:"200px"});
 function kids(node){ /* what a folder holds: [{kind,label,open,hid,it,info}] */
   if(node.t==="root")return PROJ.map(function(p){var n=D.items.filter(function(it){return it.p===p[0]&&(OPT.hidden||!hidG(it.g))}).length;return n?{kind:"folder",label:p[1],info:plural(n,"picture"),open:function(){folder({t:"proj",p:p[0]})}}:null}).filter(Boolean)
-    .concat([{kind:"viewer",label:"Viewer",info:"Program",open:function(){viewer()}},{kind:"orbit",label:"Project Orbit",info:"Program",open:orbit},{kind:"wall",label:"Project Wall",info:"Program",open:wallApp},{kind:"film",label:"Media Player",info:"Program",open:media}].concat(PHONE?[]:[{kind:"music",label:"Music",info:"Program",open:function(){music()}}]).concat([{kind:"note",label:"Notes",info:"Program",open:function(){if(!ntShow())ntNew()}},{kind:"game",label:"Fast or Last",info:"Program",open:rideApp},{kind:"plan",label:"Floor Plan",info:"Program",open:planApp},{kind:"web",label:"App Browser",info:"Program",open:function(){webApp()}},{kind:"doc",label:"About Jared",info:"Document",open:about}])).concat(ED.can?[{kind:"edit",label:"Editor",info:"Program",open:editor}]:[]);
+    .concat([{kind:"viewer",label:"Viewer",info:"Program",open:function(){viewer()}},{kind:"orbit",label:"Project Orbit",info:"Program",open:orbit},{kind:"wall",label:"Project Wall",info:"Program",open:wallApp},{kind:"film",label:"Media Player",info:"Program",open:media}].concat(PHONE?[]:[{kind:"music",label:"Music",info:"Program",open:function(){music()}}]).concat([{kind:"note",label:"Notes",info:"Program",open:function(){if(!ntShow())ntNew()}},{kind:"game",label:"Fast or Last",info:"Program",open:rideApp},{kind:"plan",label:"Floor Plan",info:"Program",open:planApp},{kind:"web",label:"App Browser",info:"Program",open:function(){webApp()}},{kind:"doc",label:"Resumé",info:"Document",open:about}])).concat(ED.can?[{kind:"edit",label:"Editor",info:"Program",open:editor}]:[]);
   if(node.t==="proj"){var out=[];GRP.forEach(function(g){var n=D.items.filter(function(it){return it.p===node.p&&it.g===g[0]}).length;if(!n||g[2]&&!OPT.hidden)return;
       out.push({kind:"folder",label:g[1],hid:!!g[2],info:plural(n,"picture"),open:function(){folder({t:"grp",p:node.p,g:g[0]})}})});return out}
   if(node.t==="ser"){var sl=serList(node.p,node.s);return sl.map(function(it){return {kind:"pic",label:it.c,it:it,info:it.v?"Film":"Picture",open:function(){viewer(node.p,"",it.id,node.s)}}})}
@@ -1078,9 +1091,11 @@ function ntInit(){(D.notes||[]).forEach(function(o){if(o&&o.id&&(o.t||o.h))NT.pu
     return claude.use("user")}).then(function(u){return u?u.canEdit():false}).then(function(can){if(!can||!NT.db)return;NT.can=true;Object.keys(NT.pub).forEach(ntAgain);edOwner()}).catch(function(){})}
 
 /* ---- text windows ---- */
-function about(){var A=D.about;var w=win("about","About Jared",{w:460,h:440,x:120,y:30});if(!w)return;var t=el("div","tx");w.st.appendChild(el("span",null,"Document"));
-  if(!A){t.appendChild(el("p",null,"Jared Erickson. Design and creative direction."))}
-  else{t.appendChild(el("h2",null,A.name));(A.lines||[]).forEach(function(l){t.appendChild(el("p",null,l)).style.margin="0"});if(A.head){var h=el("p",null,A.head);h.style.cssText="margin:14px 0 0;font-weight:700";t.appendChild(h)}
+function about(){var A=D.about;var w=win("about","Resumé",{w:480,h:460,x:120,y:30});if(!w)return;ntFonts();var t=el("div","tx rs");w.st.appendChild(el("span",null,"Document"));
+  var lh=el("div","lh");t.appendChild(lh);
+  if(!A){lh.appendChild(el("h2",null,"Jared Erickson"));lh.appendChild(el("p",null,"Design and creative direction"))}
+  else{lh.appendChild(el("h2",null,String(A.name||"").replace(/\.\s*$/,"")));var ls=(A.lines||[]).map(function(l){l=String(l).trim();return /\b[A-Z]\.$/.test(l)?l:l.replace(/\.$/,"")}).filter(Boolean);if(ls.length){var lp=el("p");ls.forEach(function(l){lp.appendChild(el("span",null,l))});lh.appendChild(lp)}
+    if(A.head)t.appendChild(el("h3",null,A.head));
     var ol=el("ol");(A.tl||[]).forEach(function(r){var li=el("li",r.g?"gone":null);li.appendChild(el("b",null,r.y));li.appendChild(el("span",null,r.n));if(r.t)li.appendChild(el("i",null,r.t));ol.appendChild(li)});t.appendChild(ol)}
   w.bd.appendChild(t)}
 function aboutDesk(){var w=win("desk","About this desk",{w:340,auto:true,fixed:true,nost:true,x:Math.max(8,innerWidth/2-170),y:60});if(!w)return;var d=el("div","dlg"),n=D.items.length;
@@ -1445,7 +1460,7 @@ function layDrag(ics){var g=null,moved=false;
 /* ---- start ---- */
 function start(d){D=d;ED.all=d.items.slice();ED.all.forEach(function(it){BY[it.id]=it;edBase(it)});d.items=ED.all.filter(function(it){return !it.hide&&!it.x});
   (d.packs||[]).forEach(function(p){if(p&&p.ids)p.ids.forEach(function(id){POF[id]={p:p}})});(d.full||[]).forEach(function(p){var o=0;p.ids.forEach(function(id,j){FOF[id]={p:p,o:o,n:p.len[j]};o+=p.len[j]})});
-  var ics=[["disk","Less Made",function(){folder({t:"root"})}],["viewer","Viewer",function(){viewer()}],["orbit","Project Orbit",orbit],["wall","Project Wall",wallApp],["film","Media Player",media]].concat(PHONE?[]:[["music","Music",function(){music()}]]).concat([["note","Notes",function(){if(!ntShow())ntNew()}],["doc","About Jared",about],["game","Fast or Last",rideApp],["plan","Floor Plan",planApp],["web","App Browser",function(){webApp()}],["edit","Editor",editor]]).map(function(x){var b=icon(x[0],x[1],{open:x[2]});b._k={kind:x[0],label:x[1],info:x[0]==="disk"?plural(d.items.length,"picture"):x[0]==="doc"?"Document":"Program"};dk.appendChild(b);b._key=x[0];if(x[0]!=="edit")AT[atSlug(x[1])]={n:x[1],open:x[2]};if(x[0]==="note")NT.icon=b;if(x[0]==="edit"){ED.icon=b;b.hidden=true}return b});
+  var ics=[["disk","Less Made",function(){folder({t:"root"})}],["viewer","Viewer",function(){viewer()}],["orbit","Project Orbit",orbit],["wall","Project Wall",wallApp],["film","Media Player",media]].concat(PHONE?[]:[["music","Music",function(){music()}]]).concat([["note","Notes",function(){if(!ntShow())ntNew()}],["doc","Resumé",about],["game","Fast or Last",rideApp],["plan","Floor Plan",planApp],["web","App Browser",function(){webApp()}],["edit","Editor",editor]]).map(function(x){var b=icon(x[0],x[1],{open:x[2]});b._k={kind:x[0],label:x[1],info:x[0]==="disk"?plural(d.items.length,"picture"):x[0]==="doc"?"Document":"Program"};dk.appendChild(b);b._key=x[0];if(x[0]!=="edit")AT[atSlug(x[1])]={n:x[1],open:x[2]};if(x[0]==="note")NT.icon=b;if(x[0]==="edit"){ED.icon=b;b.hidden=true}return b});
   PROJ.forEach(function(p){if(!AT[p[0]])AT[p[0]]={n:p[1],open:function(){folder({t:"proj",p:p[0]})}}});apps().forEach(function(a){if(!AT[a.id])AT[a.id]={n:a.n,open:function(){webApp(a.id)}}});
   AT.trash={n:"Trash",open:function(){trash()}};AT["business-card"]={n:"Business card",open:function(){if(CARD){CARD.hidden=false;CARD._put()}}};
   if(!LAY.own&&d.layout)LAY.pos=JSON.parse(JSON.stringify(d.layout));
